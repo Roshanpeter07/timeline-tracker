@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas — Google Maps Timeline Tracker</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet & Plugins -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Map -->
+  <div id="map"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loader-card">
+      <div class="pulse-ring"></div>
+      <h2>Loading Timeline Data</h2>
+      <p id="loading-status">Parsing visits, routes, and GPS breadcrumbs…</p>
+    </div>
+  </div>
+
+  <!-- Welcome / Upload Overlay -->
+  <div id="welcome-overlay" class="loading-overlay">
+    <div class="loader-card welcome-card">
+      <div class="welcome-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h2>Atlas Timeline Tracker</h2>
+      <p>Upload or drag &amp; drop your Google Maps <code>Timeline.json</code> file to visualize visits, routes, and replay your movement.</p>
+      <label for="file-input" class="welcome-upload-btn">
+        <span>Choose Timeline.json</span>
+      </label>
+      <p class="welcome-hint">100% private — your file never leaves your browser.</p>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand-pill glass">
+      <button id="toggle-sidebar-btn" class="icon-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        <span>ATLAS</span>
+        <span class="brand-sub">Timeline</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="map-style-switcher" role="group" aria-label="Map style">
+        <button class="style-btn" data-style="dark">Dark</button>
+        <button class="style-btn active" data-style="light">Light</button>
+        <button class="style-btn" data-style="topo">Topo</button>
+      </div>
+      <div class="divider-v"></div>
+      <label class="upload-btn" title="Load another Timeline.json">
+        <input type="file" id="file-input" accept=".json,application/json" hidden />
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Load JSON</span>
+      </label>
+    </div>
+
+    <!-- KPI Stats Pill -->
+    <div class="kpi-bar glass">
+      <div class="kpi-item">
+        <span class="kpi-label">Distance</span>
+        <span class="kpi-value" id="kpi-distance">0 km</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="kpi-item">
+        <span class="kpi-label">Visits</span>
+        <span class="kpi-value" id="kpi-visits">0</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="kpi-item">
+        <span class="kpi-label">Trips</span>
+        <span class="kpi-value" id="kpi-trips">0</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="kpi-item">
+        <span class="kpi-label">Unique Spots</span>
+        <span class="kpi-value" id="kpi-places">0</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="kpi-item">
+        <span class="kpi-label">Active Days</span>
+        <span class="kpi-value" id="kpi-days">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Glassmorphic Sidebar -->
+  <aside id="sidebar" class="sidebar glass">
+    <!-- Date Filter -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h3>Date Range</h3>
+        <button id="fit-bounds-btn" class="text-btn" title="Fit map to visible data">Fit View</button>
+      </div>
+      <div class="preset-chips" id="date-presets">
+        <button class="chip active" data-preset="all">All Time</button>
+        <button class="chip" data-preset="2026">2026</button>
+        <button class="chip" data-preset="2025">2025</button>
+        <button class="chip" data-preset="30d">Last 30d</button>
+        <button class="chip" data-preset="7d">Last 7d</button>
+      </div>
+      <div class="date-inputs">
+        <div class="input-group">
+          <label for="date-from">From</label>
+          <input type="date" id="date-from" />
+        </div>
+        <div class="input-group">
+          <label for="date-to">To</label>
+          <input type="date" id="date-to" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Map Layers -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h3>Map Layers</h3>
+      </div>
+      <div class="layer-toggles">
+        <label class="toggle-pill">
+          <input type="checkbox" id="layer-visits" checked />
+          <span class="dot dot-visit"></span>
+          <span>Visits</span>
+        </label>
+        <label class="toggle-pill">
+          <input type="checkbox" id="layer-routes" checked />
+          <span class="dot dot-route"></span>
+          <span>Routes</span>
+        </label>
+        <label class="toggle-pill">
+          <input type="checkbox" id="layer-paths" />
+          <span class="dot dot-path"></span>
+          <span>GPS Breadcrumbs</span>
+        </label>
+        <label class="toggle-pill">
+          <input type="checkbox" id="layer-heat" />
+          <span class="dot dot-heat"></span>
+          <span>Heatmap</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Transport Breakdown -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h3>Transport Modes</h3>
+        <button id="clear-mode-btn" class="text-btn hidden">Show All</button>
+      </div>
+      <div id="mode-breakdown" class="mode-list"></div>
+    </section>
+
+    <!-- Tabs: Top Places / Timeline Feed -->
+    <section class="panel-section feed-section">
+      <div class="tab-header">
+        <button class="tab-btn active" data-tab="places">Top Places</button>
+        <button class="tab-btn" data-tab="timeline">Timeline Feed</button>
+      </div>
+      <div id="places-list" class="scroll-list"></div>
+      <div id="timeline-list" class="scroll-list hidden"></div>
+    </section>
+  </aside>
+
+  <!-- Bottom Playback Dock -->
+  <footer class="playback-dock glass">
+    <button id="play-btn" class="play-btn" title="Play / Pause Journey" aria-label="Play / Pause">
+      <svg id="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <svg id="pause-icon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    </button>
+
+    <div class="scrubber-wrap">
+      <div class="scrubber-meta">
+        <span id="playback-date" class="mono">—</span>
+        <span id="playback-status" class="playback-status">Ready to replay</span>
+      </div>
+      <input type="range" id="timeline-scrubber" min="0" max="1000" value="0" />
+    </div>
+
+    <div class="playback-controls">
+      <div class="speed-control" title="Playback Speed">
+        <button id="speed-down-btn" class="ctrl-btn speed-step-btn mono" title="Decrease Speed" aria-label="Decrease Speed">−</button>
+        <span id="speed-display" class="speed-display mono">10x</span>
+        <button id="speed-up-btn" class="ctrl-btn speed-step-btn mono" title="Increase Speed" aria-label="Increase Speed">+</button>
+      </div>
+      <button id="follow-btn" class="ctrl-btn active" title="Follow traveler camera">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        <span>Follow</span>
+      </button>
+      <button id="reset-play-btn" class="ctrl-btn" title="Reset Playback">Reset</button>
+    </div>
+  </footer>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <h3>Drop Timeline.json</h3>
+      <p>Your data stays 100% local in your browser</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
