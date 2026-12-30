@@ -754,7 +754,43 @@ html, body {
   animation: spin 0.9s linear infinite;
 }
 .welcome-card {
-  max-width: 420px;
+  max-width: 500px;
+  width: calc(100vw - 32px);
+}
+.welcome-steps {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  text-align: left;
+}
+.welcome-steps-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+.welcome-steps ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.welcome-steps strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.welcome-steps code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent-cyan);
 }
 .welcome-icon {
   color: var(--accent-cyan);
