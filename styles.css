@@ -29,6 +29,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-dark);
   color: var(--text-primary);
@@ -604,6 +605,7 @@ html, body {
 
 .scrubber-wrap {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -611,10 +613,14 @@ html, body {
 .scrubber-meta {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   font-size: 11px;
 }
 .playback-status {
   color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #timeline-scrubber {
   width: 100%;
@@ -726,6 +732,8 @@ html, body {
   backdrop-filter: blur(12px);
   display: grid;
   place-items: center;
+  padding: 16px;
+  overflow-y: auto;
 }
 .loader-card, .drop-box {
   text-align: center;
@@ -834,4 +842,83 @@ html, body {
 @media (max-width: 900px) {
   .kpi-bar { display: none; }
   .sidebar { width: calc(100vw - 32px); max-width: 340px; }
+}
+
+@media (max-width: 640px) {
+  .top-bar {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .brand-pill {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .brand-sub,
+  .brand-pill .divider-v {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .style-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .upload-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  .upload-btn span {
+    display: none;
+  }
+
+  .sidebar {
+    top: 62px;
+    left: 10px;
+    right: 10px;
+    bottom: 116px;
+    width: auto;
+    max-width: none;
+  }
+
+  .playback-dock {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    border-radius: 18px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .play-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .playback-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ctrl-btn {
+    padding: 6px 10px;
+  }
+
+  .leaflet-bottom.leaflet-right {
+    margin-right: 10px !important;
+    margin-bottom: 122px !important;
+  }
+
+  .loader-card, .drop-box {
+    padding: 20px 18px;
+  }
 }

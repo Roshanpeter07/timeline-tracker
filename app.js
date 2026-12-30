@@ -924,6 +924,9 @@ function bindEvents() {
 async function boot() {
   initMap();
   bindEvents();
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.add('collapsed');
+  }
   document.getElementById('loading-overlay').classList.add('hidden');
 }
 
